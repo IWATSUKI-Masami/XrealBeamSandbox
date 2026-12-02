@@ -20,10 +20,11 @@ namespace XrealSandbox.Rehere.Editor
         public const string ScenePath = "Assets/Rehere/Scenes/RehereXreal.unity";
         const string RigPrefabPath = "Packages/com.xreal.xr/Runtime/Prefabs/XR Interaction Hands Setup.prefab";
         const string BundledScenesFolder = "Assets/Rehere/Scenes";
+        const string XrealSettingsPath = "Assets/XR/Settings/XREALSettings.asset";
         // glTFast creates its materials at runtime, so the build has to contain the shader
         static readonly string[] RuntimeShaders = { "Shader Graphs/glTF-pbrMetallicRoughness", "Shader Graphs/glTF-unlit" };
-        // The control panel: low and to the left, within reach of the controller ray and the hands
-        static readonly Vector3 PanelPosition = new Vector3(-0.35f, -0.3f, 0.75f);
+        // The control panel: a little below eye level and to the left, within reach of the hands and the controller ray
+        static readonly Vector3 PanelPosition = new Vector3(-0.3f, -0.1f, 0.65f);
 
         [MenuItem("Tools/Rehere/Build XREAL Scene")]
         public static void Build()
@@ -39,6 +40,7 @@ namespace XrealSandbox.Rehere.Editor
             RehereSceneSetup.Create(head, planes, PanelPosition, LoadBundledScenes());
 
             IncludeShaders(RuntimeShaders);
+            EnableHandInput();
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddSceneToBuild(ScenePath);
             Debug.Log($"[Rehere] XREAL scene saved: {ScenePath}");
@@ -80,6 +82,23 @@ namespace XrealSandbox.Rehere.Editor
                 list.InsertArrayElementAtIndex(list.arraySize);
                 list.GetArrayElementAtIndex(list.arraySize - 1).objectReferenceValue = shader;
             }
+            settings.ApplyModifiedPropertiesWithoutUndo();
+            AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>
+        /// Objects are grabbed by hand: the XREAL input source is Hands (the default is Controller only, which leaves
+        /// the rig's hand interactors without data). Not ControllerAndHands: the Beam Pro controller is always tracked,
+        /// so XRI keeps the right side in controller mode and its ray comes from behind the user instead of the right hand.
+        /// </summary>
+        static void EnableHandInput()
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<Object>(XrealSettingsPath)
+                ?? throw new System.InvalidOperationException($"XREAL settings not found: {XrealSettingsPath}");
+            var settings = new SerializedObject(asset);
+            var source = settings.FindProperty("InitialInputSource")
+                ?? throw new System.InvalidOperationException("XREALSettings has no InitialInputSource.");
+            source.intValue = (int)Unity.XR.XREAL.InputSource.Hands;
             settings.ApplyModifiedPropertiesWithoutUndo();
             AssetDatabase.SaveAssets();
         }
