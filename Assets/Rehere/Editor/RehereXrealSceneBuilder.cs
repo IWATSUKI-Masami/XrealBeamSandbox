@@ -25,6 +25,8 @@ namespace XrealSandbox.Rehere.Editor
         static readonly string[] RuntimeShaders = { "Shader Graphs/glTF-pbrMetallicRoughness", "Shader Graphs/glTF-unlit" };
         // The control panel: a little below eye level and to the left, within reach of the hands and the controller ray
         static readonly Vector3 PanelPosition = new Vector3(-0.3f, -0.1f, 0.65f);
+        // XREAL's pinch strength often stays above the rig's 0.25 after the fingers open, so a UI press never ends
+        const float UiPressReleaseThreshold = 0.5f;
 
         [MenuItem("Tools/Rehere/Build XREAL Scene")]
         public static void Build()
@@ -59,7 +61,23 @@ namespace XrealSandbox.Rehere.Editor
             // Floor detection (Air 2 Ultra). On One Pro + Eye the subsystem is missing and the floor falls back to the eye height
             var planes = origin.gameObject.AddComponent<ARPlaneManager>();
             planes.requestedDetectionMode = PlaneDetectionMode.Horizontal;
+            LoosenUiPressRelease(rig);
             return (head, planes);
+        }
+
+        /// <summary>The hands' UI press ends when the pinch opens halfway (the grab keeps the rig's value).</summary>
+        static void LoosenUiPressRelease(GameObject rig)
+        {
+            var readers = rig.GetComponentsInChildren<MonoBehaviour>(true)
+                .Where(c => c != null && c.GetType().Name == "ReleaseThresholdButtonReader" && c.name == "UI Press Input")
+                .ToArray();
+            if (readers.Length == 0) Debug.LogWarning("[Rehere] The rig has no UI Press Input reader; the UI press release is unchanged.");
+            foreach (var reader in readers)
+            {
+                var so = new SerializedObject(reader);
+                so.FindProperty("m_ReleaseThreshold").floatValue = UiPressReleaseThreshold;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
         }
 
         static TextAsset[] LoadBundledScenes() =>
