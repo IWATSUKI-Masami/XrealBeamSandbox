@@ -13,7 +13,7 @@ XREAL AURA（Android XR）向けは別リポジトリ [AuraSandbox](https://gith
 | XREAL SDK | 3.1.0（`com.xreal.xr`）。`../com.xreal.xr.tar.gz` を manifest から参照する（248MB のため Git 管理外。[XREAL Developer](https://developer.xreal.com/download) から入手） |
 | パッケージ | XR Interaction Toolkit 3.0.11、AR Foundation 6.7.1、XR Hands、glTFast 6.21.0、Rehere（`file:../../../Rehere/com.iwatsuki.rehere`） |
 | Player | IL2CPP / ARM64 / OpenGLES3 / minSdk 29。パッケージ名 `com.hoseixr.xrealbeamsandbox` |
-| 入力 | XREAL Settings の Initial Input Source = **Hands**（ハンドトラッキング） |
+| 入力 | XREAL Settings の Initial Input Source。Air 2 Ultra 版は **Hands**、One Pro 版は **Controller**（シーンを作るメニューで切り替わる） |
 
 フォルダの配置（Rehere パッケージと XREAL SDK を相対パスで読むため、この位置関係で clone する）:
 
@@ -29,10 +29,12 @@ UnityProjects/
 
 | シーン | 作り方 | 中身 |
 |---|---|---|
-| `Assets/Rehere/Scenes/RehereXreal.unity` | `Tools > Rehere > Build XREAL Scene` | Rehere。写真の3Dシーンを床に実物大で置き、物体を手でつかんで動かせる。操作パネル付き |
+| `Assets/Rehere/Scenes/RehereXreal.unity` | `Tools > Rehere > Build XREAL Scene (Hands, Air 2 Ultra)`<br>`Tools > Rehere > Build XREAL Scene (Controller, One Pro)` | Rehere。写真の3Dシーンを床に実物大で置き、物体を手（One Pro 版は Beam Pro のコントローラー）でつかんで動かせる。操作パネルと録画ボタン付き |
 | `Assets/XrealSandbox/Scenes/XrealTest.unity` | `Tools > XREAL Sandbox > Build Test Scene` | 動作確認用。つかめるキューブ、ステータス HUD（FPS・トラッキング・入力） |
 
-シーンはスクリプトで毎回同じ構成に作り直せる。共通パッケージ（Rehere）を変えたら、ビルド前にシーンを作り直す。
+シーンはスクリプトで毎回同じ構成に作り直せる。One Pro には手の認識がないので、One Pro で使う APK は Controller 版のシーンでビルドする
+（例：`--output-path Builds/RehereXreal_OnePro.apk`）。ビルド後は Hands 版に作り直しておくと、普段の設定に戻る。
+共通パッケージ（Rehere）を変えたら、ビルド前にシーンを作り直す。
 
 ## Editor で試す（XR Device Simulator）
 
@@ -80,6 +82,27 @@ $adb = "C:\Program Files\Unity\Hub\Editor\6000.6.11f1\Editor\Data\PlaybackEngine
 - パネル：上のタイトルバーで移動、右下の角で拡大縮小。手で置いた場所にとどまる
   - ◀ Scene / Scene ▶：シーンの切り替え　In front：いま見ている方向に置き直す（パネルも目の前に戻る）
   - Floor ▲▼：床の高さを 5cm ずつ補正　Reset：読み直し（物体を写真どおりの位置に戻す）
+  - ● Rec：録画の開始。押すと「■ Stop」に変わり、もう一度押すと止まる（下の「録画」）
+
+## 録画（デモ映像）
+
+パネルの **● Rec** で、グラスに映っているものを XREAL SDK のキャプチャ機能で録画する（[RehereXrealRecorder.cs](Assets/Rehere/Scripts/RehereXrealRecorder.cs)）。
+
+| グラス | 録れるもの |
+|---|---|
+| **One Pro + XREAL Eye** | Eye のカメラ映像と 3D を合成（部屋に実物大のシーンがある映像がそのまま録れる）。2026-12-14 に 1920×1080・30fps で確認 |
+| Air 2 Ultra | 3D だけ（カメラ映像を使えないため）。背景はグリーンバックなので、別に撮った部屋の映像とクロマキー合成できる |
+
+- パネル、コントローラーや手のレイも映る。音声は録らない
+- 初回は画面録画の許可を求められるので「許可」する（権限 `FOREGROUND_SERVICE_MEDIA_PROJECTION` はシーンを作るときに追加される）
+- 保存先は Beam Pro のギャラリー（`Movies/Rehere`）と、アプリのフォルダ。PC へは adb で取り出す:
+
+```powershell
+& $adb shell ls /sdcard/Android/data/com.hoseixr.xrealbeamsandbox/files/
+& $adb pull /sdcard/Android/data/com.hoseixr.xrealbeamsandbox/files/Rehere_<日時>.mp4 .
+```
+
+録画が始まらないときは logcat の `[Rehere] recording failed` を見る。
 
 ## 実機で分かった注意点
 
