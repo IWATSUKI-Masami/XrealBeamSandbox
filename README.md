@@ -111,8 +111,7 @@ AURA 版（[AuraSandbox](https://github.com/IWATSUKI-Masami/AuraSandbox)）は�
 
 - アプリで：パネルの「● Rec」（XREAL 版と同じ位置）。押すとシステムの確認ダイアログが出るので「開始」を押す（録画のたびに出る）。
   1920×1200 で `/sdcard/Movies/Rehere/Rehere_<日時>.mp4` に保存。XREAL SDK ではなく Android の MediaProjection を使っている
-
-- AURA だけで：クイック設定の「スクリーン レコーダー」で開始・停止（1920×1080、`/sdcard/Movies/screen-<日時>.mp4`、74 秒まで確認）
+- クイック設定で：AURA の「スクリーン レコーダー」で開始・停止（1920×1080、`/sdcard/Movies/screen-<日時>.mp4`、74 秒まで確認）
 - PC から：`adb shell screenrecord --time-limit 60 /sdcard/rehere.mp4`（1920×1200、最長 180 秒）
 
 詳しくは [AuraSandbox の README](https://github.com/IWATSUKI-Masami/AuraSandbox#録画デモ映像) の「録画」。
