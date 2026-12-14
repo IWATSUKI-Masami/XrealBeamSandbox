@@ -4,9 +4,12 @@ using Unity.XR.CoreUtils;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.Rendering;
+using UnityEngine.UI;
 using UnityEngine.XR.ARFoundation;
 using UnityEngine.XR.ARSubsystems;
+using InputSource = Unity.XR.XREAL.InputSource;
 
 namespace XrealSandbox.Rehere.Editor
 {
@@ -28,8 +31,19 @@ namespace XrealSandbox.Rehere.Editor
         // XREAL's pinch strength often stays above the rig's 0.25 after the fingers open, so a UI press never ends
         const float UiPressReleaseThreshold = 0.5f;
 
-        [MenuItem("Tools/Rehere/Build XREAL Scene")]
-        public static void Build()
+        const string RecordLabel = "● Rec";
+        // Screen recording runs as a media-projection foreground service
+        static readonly string[] RecordingPermissions = { "FOREGROUND_SERVICE", "FOREGROUND_SERVICE_MEDIA_PROJECTION" };
+
+        /// <summary>Air 2 Ultra: objects and the panel are handled by hand.</summary>
+        [MenuItem("Tools/Rehere/Build XREAL Scene (Hands, Air 2 Ultra)")]
+        public static void Build() => Build(InputSource.Hands);
+
+        /// <summary>One Pro (+ Eye) has no hand tracking: the Beam Pro controller's ray does everything.</summary>
+        [MenuItem("Tools/Rehere/Build XREAL Scene (Controller, One Pro)")]
+        public static void BuildForController() => Build(InputSource.Controller);
+
+        public static void Build(InputSource input)
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
@@ -39,13 +53,17 @@ namespace XrealSandbox.Rehere.Editor
 
             var (head, planes) = CreateRig();
             new GameObject("AR Session").AddComponent<ARSession>();
-            RehereSceneSetup.Create(head, planes, PanelPosition, LoadBundledScenes());
+            var recorder = new GameObject("Rehere Recorder").AddComponent<RehereXrealRecorder>();
+            RehereSceneSetup.Create(head, planes, PanelPosition, LoadBundledScenes(),
+                new (string, UnityAction)[] { (RecordLabel, recorder.Toggle) });
+            ConnectRecordLabel(recorder);
 
             IncludeShaders(RuntimeShaders);
-            EnableHandInput();
+            SetInputSource(input);
+            AddPermissions(RecordingPermissions);
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddSceneToBuild(ScenePath);
-            Debug.Log($"[Rehere] XREAL scene saved: {ScenePath}");
+            Debug.Log($"[Rehere] XREAL scene saved: {ScenePath} (input: {input})");
         }
 
         static (Camera head, ARPlaneManager planes) CreateRig()
@@ -105,18 +123,44 @@ namespace XrealSandbox.Rehere.Editor
         }
 
         /// <summary>
-        /// Objects are grabbed by hand: the XREAL input source is Hands (the default is Controller only, which leaves
-        /// the rig's hand interactors without data). Not ControllerAndHands: the Beam Pro controller is always tracked,
-        /// so XRI keeps the right side in controller mode and its ray comes from behind the user instead of the right hand.
+        /// Hands or Controller, never ControllerAndHands: the Beam Pro controller is always tracked, so XRI keeps
+        /// the right side in controller mode and its ray comes from behind the user instead of the right hand.
         /// </summary>
-        static void EnableHandInput()
+        static void SetInputSource(InputSource input)
         {
             var asset = AssetDatabase.LoadAssetAtPath<Object>(XrealSettingsPath)
                 ?? throw new System.InvalidOperationException($"XREAL settings not found: {XrealSettingsPath}");
             var settings = new SerializedObject(asset);
             var source = settings.FindProperty("InitialInputSource")
                 ?? throw new System.InvalidOperationException("XREALSettings has no InitialInputSource.");
-            source.intValue = (int)Unity.XR.XREAL.InputSource.Hands;
+            source.intValue = (int)input;
+            settings.ApplyModifiedPropertiesWithoutUndo();
+            AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>The recorder shows its state (● Rec / ■ Stop) on its button.</summary>
+        static void ConnectRecordLabel(RehereXrealRecorder recorder)
+        {
+            var button = GameObject.Find($"{RecordLabel} Button")
+                ?? throw new System.InvalidOperationException("The record button was not created.");
+            var so = new SerializedObject(recorder);
+            so.FindProperty("label").objectReferenceValue = button.GetComponentInChildren<Text>();
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>Android permissions the XREAL SDK adds to the manifest (names without "android.permission.").</summary>
+        static void AddPermissions(string[] names)
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<Object>(XrealSettingsPath);
+            var settings = new SerializedObject(asset);
+            var list = settings.FindProperty("AddtionalPermissions")
+                ?? throw new System.InvalidOperationException("XREALSettings has no AddtionalPermissions.");
+            foreach (var name in names)
+            {
+                if (Enumerable.Range(0, list.arraySize).Any(i => list.GetArrayElementAtIndex(i).stringValue == name)) continue;
+                list.InsertArrayElementAtIndex(list.arraySize);
+                list.GetArrayElementAtIndex(list.arraySize - 1).stringValue = name;
+            }
             settings.ApplyModifiedPropertiesWithoutUndo();
             AssetDatabase.SaveAssets();
         }
