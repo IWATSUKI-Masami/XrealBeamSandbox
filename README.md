@@ -114,6 +114,7 @@ AURA 版（[AuraSandbox](https://github.com/IWATSUKI-Masami/AuraSandbox)）は�
 デモ映像（2026-12-14、AURA の「● Rec」で撮影、30 秒、1920×1200）は Rehere の `recordings/aura_demo_Rehere_20261214_142209.mp4`
 （git には入れていない）。説明は [Rehere の README](https://github.com/IWATSUKI-Masami/Rehere#録画デモ映像)。
 
+録り方は 3 つ。
 
 - アプリで：パネルの「● Rec」（XREAL 版と同じ位置）。押すとシステムの確認ダイアログが出るので「開始」を押す（録画のたびに出る）。
   1920×1200 で `/sdcard/Movies/Rehere/Rehere_<日時>.mp4` に保存。XREAL SDK ではなく Android の MediaProjection を使っている
