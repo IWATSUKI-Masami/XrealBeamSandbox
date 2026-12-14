@@ -109,6 +109,12 @@ $adb = "C:\Program Files\Unity\Hub\Editor\6000.6.11f1\Editor\Data\PlaybackEngine
 AURA 版（[AuraSandbox](https://github.com/IWATSUKI-Masami/AuraSandbox)）は、Android の画面録画で
 **パススルーのカメラ映像と 3D が合成された映像**が録れる（2026-12-14 に確認）。AURATHON 本番のデモは AURA でこれを使う。
 
+![AURA で録った Rehere のデモ映像のフレーム](https://github.com/IWATSUKI-Masami/Rehere/blob/main/docs/aura_demo.jpg?raw=true)
+
+デモ映像（2026-12-14、AURA の「● Rec」で撮影、30 秒、1920×1200）は Rehere の `recordings/aura_demo_Rehere_20261214_142209.mp4`
+（git には入れていない）。説明は [Rehere の README](https://github.com/IWATSUKI-Masami/Rehere#録画デモ映像)。
+
+
 - アプリで：パネルの「● Rec」（XREAL 版と同じ位置）。押すとシステムの確認ダイアログが出るので「開始」を押す（録画のたびに出る）。
   1920×1200 で `/sdcard/Movies/Rehere/Rehere_<日時>.mp4` に保存。XREAL SDK ではなく Android の MediaProjection を使っている
 - クイック設定で：AURA の「スクリーン レコーダー」で開始・停止（1920×1080、`/sdcard/Movies/screen-<日時>.mp4`、74 秒まで確認）
