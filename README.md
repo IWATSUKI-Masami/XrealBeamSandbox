@@ -104,6 +104,16 @@ $adb = "C:\Program Files\Unity\Hub\Editor\6000.6.11f1\Editor\Data\PlaybackEngine
 
 録画が始まらないときは logcat の `[Rehere] recording failed` を見る。
 
+### AURA 版の録画（参考）
+
+AURA 版（[AuraSandbox](https://github.com/IWATSUKI-Masami/AuraSandbox)）には「● Rec」はないが、Android の画面録画で
+**パススルーのカメラ映像と 3D が合成された映像**が録れる（2026-12-14 に確認）。AURATHON 本番のデモは AURA でこれを使う。
+
+- AURA だけで：クイック設定の「スクリーン レコーダー」で開始・停止（1920×1080、`/sdcard/Movies/screen-<日時>.mp4`、74 秒まで確認）
+- PC から：`adb shell screenrecord --time-limit 60 /sdcard/rehere.mp4`（1920×1200、最長 180 秒）
+
+詳しくは [AuraSandbox の README](https://github.com/IWATSUKI-Masami/AuraSandbox#録画デモ映像) の「録画」。
+
 ## 実機で分かった注意点
 
 - グラスが2本ある（Air 2 Ultra と無印 Air 2）。無印は 3DoF でハンド・平面なし。`adb shell dumpsys usb | grep product_name` で確認する
