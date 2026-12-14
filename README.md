@@ -111,7 +111,7 @@ AURA 版（[AuraSandbox](https://github.com/IWATSUKI-Masami/AuraSandbox)）は�
 
 ![AURA で録った Rehere のデモ映像のフレーム](https://github.com/IWATSUKI-Masami/Rehere/blob/main/docs/aura_demo.jpg?raw=true)
 
-デモ映像（2026-12-14、AURA の「● Rec」で撮影、30 秒、1920×1200）は Rehere の `recordings/aura_demo_Rehere_20261214_142209.mp4`
+デモ映像（2026-12-14、AURA の「● Rec」で撮影、30 秒、1920×1200）は [YouTube](https://youtu.be/hkO6dlGJTVY)。元のファイルは Rehere の `recordings/aura_demo_Rehere_20261214_142209.mp4`
 （git には入れていない）。説明は [Rehere の README](https://github.com/IWATSUKI-Masami/Rehere#録画デモ映像)。
 
 録り方は 3 つ。
